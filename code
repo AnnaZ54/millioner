@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Кто хочет стать миллионером? • ИИ и образование</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0b0c1e 0%, #1a1e3a 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 750px;
+      background: rgba(10, 15, 35, 0.8);
+      backdrop-filter: blur(20px);
+      border-radius: 48px;
+      padding: 25px 20px 30px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(100, 150, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      text-align: center;
+      color: #ffd966;
+      text-shadow: 0 0 15px #ffb800;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: #b0c6ff;
+      font-size: 1rem;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 22px;
+      border-radius: 40px;
+      font-weight: 500;
+      backdrop-filter: blur(5px);
+    }
+
+    .prize-ladder {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 100px;
+      padding: 12px 18px;
+    }
+
+    .prize-step {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #ccc;
+      background: #20243f;
+      padding: 6px 12px;
+      border-radius: 30px;
+      transition: 0.2s;
+      border: 1px solid #3d4260;
+    }
+
+    .prize-step.active {
+      background: #f7b32b;
+      color: #0a0f1f;
+      border-color: #ffdd88;
+      box-shadow: 0 0 18px #f7b32b;
+      transform: scale(1.05);
+    }
+
+    .question-card {
+      width: 100%;
+      background: #0f1229;
+      border-radius: 36px;
+      padding: 28px 18px;
+      margin: 15px 0 20px;
+      border: 2px solid #2f3b70;
+      box-shadow: inset 0 0 25px rgba(0, 160, 255, 0.2);
+      text-align: center;
+    }
+
+    .question-text {
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: #f0f4ff;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      margin: 10px 0 18px;
+    }
+
+    .answer-btn {
+      background: #1b1f3b;
+      border: 2px solid #3a3f66;
+      border-radius: 28px;
+      padding: 18px 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e0e6ff;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 0 #0b0e1c;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      background: #2d3365;
+      border-color: #6d8aff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 14px rgba(0, 160, 255, 0.4);
+    }
+
+    .answer-btn.correct-guess {
+      background: #1f5c3a;
+      border-color: #7ed56f;
+      box-shadow: 0 0 25px #4caf50;
+    }
+
+    .answer-btn.wrong-guess {
+      background: #5c2a2a;
+      border-color: #c95a5a;
+      box-shadow: 0 0 20px #ff4444;
+    }
+
+    .answer-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .prefix {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #f7b32b;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 15px;
+      width: 100%;
+    }
+
+    .btn {
+      background: #2a2f55;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #fff;
+      background: linear-gradient(135deg, #2e3560, #1b1f41);
+      border: 1px solid #5b6290;
+      cursor: pointer;
+      transition: 0.25s;
+      letter-spacing: 0.8px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #414b88;
+      border-color: #b7c2ff;
+      box-shadow: 0 0 20px #4f6aff;
+    }
+
+    .message-area {
+      margin-top: 18px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      min-height: 45px;
+      color: #ffd966;
+      text-align: center;
+    }
+
+    .restart-btn {
+      background: #ccb33b;
+      color: #11142b;
+      border-color: #ffe484;
+    }
+
+    @media (max-width: 550px) {
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+      .prize-ladder {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🤖 КТО ХОЧЕТ СТАТЬ МИЛЛИОНЕРОМ?</h1>
+    <div class="subtitle">По лекции «Искусственный интеллект. Современные фронтиры»</div>
+
+    <!-- Шкала призов (упрощённая, от 1 до 15 вопросов) -->
+    <div class="prize-ladder" id="prizeLadder">
+      <span class="prize-step">1</span><span class="prize-step">2</span><span class="prize-step">3</span>
+      <span class="prize-step">4</span><span class="prize-step">5</span><span class="prize-step">6</span>
+      <span class="prize-step">7</span><span class="prize-step">8</span><span class="prize-step">9</span>
+      <span class="prize-step">10</span><span class="prize-step">11</span><span class="prize-step">12</span>
+      <span class="prize-step">13</span><span class="prize-step">14</span><span class="prize-step">15</span>
+    </div>
+
+    <!-- Карточка вопроса -->
+    <div class="question-card">
+      <div class="question-text" id="questionDisplay">Загрузка вопроса...</div>
+    </div>
+
+    <!-- Сетка ответов -->
+    <div class="answers-grid" id="answersContainer"></div>
+
+    <div class="controls">
+      <button class="btn" id="fiftyFiftyBtn" title="50:50 — убрать два неверных ответа">🎯 50:50</button>
+      <button class="btn restart-btn" id="restartBtn">🔄 Начать заново</button>
+    </div>
+
+    <div class="message-area" id="messageBox"></div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- БАНК ВОПРОСОВ (основан на PDF) ----------
+      const questions = [
+        {
+          question: "Какая компания провела исследование «Большой взрыв чат-ботов на основе ИИ»?",
+          answers: ["OneLittleWeb", "OpenAI", "Google DeepMind", "Meta AI"],
+          correct: 0,
+          explanation: "Исследование называлось «Большой взрыв чат-ботов» от OneLittleWeb."
+        },
+        {
+          question: "Сколько процентов веб-трафика ИИ пришлось на ChatGPT согласно исследованию 2025 года?",
+          answers: ["48,36%", "35,2%", "58,8%", "22,7%"],
+          correct: 0,
+          explanation: "ChatGPT занял 48,36% всего ИИ-трафика."
+        },
+        {
+          question: "Какой чат-бот занял второе место в рейтинге OneLittleWeb благодаря высокому росту?",
+          answers: ["Grok", "Claude", "DeepSeek", "Gemini"],
+          correct: 0,
+          explanation: "Grok показал высокий годовой рост и занял 2-е место."
+        },
+        {
+          question: "Кто из педагогов-психологов описал «проблему двух сигм» в 1984 году?",
+          answers: ["Бенжамин Блум", "Лев Выготский", "Жан Пиаже", "Джон Дьюи"],
+          correct: 0,
+          explanation: "Бенжамин Блум опубликовал исследование о методе 'двух сигм'."
+        },
+        {
+          question: "Что означает аббревиатура ППМ в концепции Сергея Федяева?",
+          answers: ["Проблемно-поисковое мышление", "Программно-проектный метод", "Поэтапное планирование мышления", "Персональное пространство модерации"],
+          correct: 0,
+          explanation: "ППМ — проблемно-поисковое мышление (идентификация проблемного поля)."
+        },
+        {
+          question: "Что такое JQ (Judgement Quality) в когнитивной иерархии при работе с ИИ?",
+          answers: ["Способность выбирать лучшие результаты генерации", "Скорость написания промптов", "Качество исходных данных", "Жесткая критика ИИ"],
+          correct: 0,
+          explanation: "JQ — суждение о качестве, умение отбирать верные ответы."
+        },
+        {
+          question: "Как в лекции называется современная роль педагога при трансформационном сценарии?",
+          answers: ["Архитектор учебного опыта", "Цифровой оператор", "Контролёр знаний", "Разработчик контента"],
+          correct: 0,
+          explanation: "В сценарии 'Трансформация' педагог — архитектор учебного опыта."
+        },
+        {
+          question: "Какой античный концепт сравнивается с персональным AI-ассистентом?",
+          answers: ["Даймонион Сократа", "Муза Гомера", "Римский Гений", "Оракул Дельф"],
+          correct: 0,
+          explanation: "Даймонион Сократа — автономный фильтр ошибок, как AI-ассистент."
+        },
+        {
+          question: "Какой процент студентов, по исследованию Блума, превосходили обычных при совмещении индивидуального обучения и mastery learning?",
+          answers: ["98% (лучше 98% студентов)", "75%", "85%", "90%"],
+          correct: 0,
+          explanation: "Студент был лучше 98% учащихся в контрольном классе (две сигмы)."
+        },
+        {
+          question: "Сколько инструментов ИИ существовало на рынке по данным OneLittleWeb?",
+          answers: ["Более 10 500", "Около 5 000", "Точно 2 500", "Менее 1 000"],
+          correct: 0,
+          explanation: "В докладе указано более 10 500 инструментов ИИ."
+        },
+        {
+          question: "Какой российский сервис упоминается в контексте древней парадигмы обращения к Музе?",
+          answers: ["YandexGPT", "GigaChat", "Both YandexGPT и GigaChat", "ChatGPT"],
+          correct: 2,
+          explanation: "Упоминаются YandexGPT и GigaChat как примеры 'промпт-инжиниринга'."
+        },
+        {
+          question: "Какой период в лекции назван «Аномалией Декарта»?",
+          answers: ["XVII – XX века", "Древняя Греция", "2020-е годы", "Средневековье"],
+          correct: 0,
+          explanation: "XVII–XX века — эпоха, когда мозг считался единственным генератором мыслей."
+        },
+        {
+          question: "Какая техника безопасности предписывает всегда иметь запасной план?",
+          answers: ["Правило №3", "Правило №1", "Правило №5", "Правило №6"],
+          correct: 0,
+          explanation: "Пункт 3: ВСЕГДА НАДО ИМЕТЬ ЗАПАСНОЙ ПЛАН."
+        },
+        {
+          question: "Как называется новый подход вместо «Напиши эссе»?",
+          answers: ["Найди 3 ошибки в ответе ИИ", "Сгенерируй 5 тем", "Сравни двух авторов", "Перепиши текст"],
+          correct: 0,
+          explanation: "Новая педагогика: найти логические и фактические ошибки в сгенерированном ответе."
+        },
+        {
+          question: "Что символизирует «Возвращение Гения» в философском развороте лекции?",
+          answers: ["ИИ как кристаллизованный коллективный опыт", "Замена учителя роботом", "Отказ от технологий", "Искусственный сверхразум"],
+          correct: 0,
+          explanation: "ИИ — это коллективный опыт человечества, обретший голос, а не замена."
+        }
+      ];
+
+      // ---------- СОСТОЯНИЕ ИГРЫ ----------
+      const totalQuestions = questions.length; // 15 вопросов
+      let currentQuestionIndex = 0;             // 0-based
+      let score = 0;
+      let gameActive = false;
+      let fiftyUsed = false;
+      let questionOrder = [];                   // перемешанные индексы
+
+      // DOM элементы
+      const questionEl = document.getElementById('questionDisplay');
+      const answersContainer = document.getElementById('answersContainer');
+      const messageEl = document.getElementById('messageBox');
+      const prizeLadderEl = document.getElementById('prizeLadder');
+      const fiftyBtn = document.getElementById('fiftyFiftyBtn');
+      const restartBtn = document.getElementById('restartBtn');
+
+      // Перемешивание массива (Фишер-Йетс)
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // Инициализация/сброс игры
+      function resetGame() {
+        // Создаём порядок вопросов (перемешанные индексы 0..14)
+        const indices = Array.from({ length: totalQuestions }, (_, i) => i);
+        questionOrder = shuffleArray([...indices]);
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        gameActive = true;
+        fiftyUsed = false;
+        fiftyBtn.disabled = false;
+        updatePrizeLadder();
+        clearMessage();
+        loadQuestionByIndex(0);
+      }
+
+      // Загрузка вопроса по текущему индексу
+      function loadQuestionByIndex(index) {
+        if (!gameActive || index >= totalQuestions) {
+          // Игра завершена победой
+          if (gameActive && index >= totalQuestions) {
+            finishGameWin();
+          }
+          return;
+        }
+
+        const qIndex = questionOrder[index];
+        const qData = questions[qIndex];
+        questionEl.textContent = qData.question;
+        
+        // Генерируем кнопки ответов
+        answersContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        
+        qData.answers.forEach((ans, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'answer-btn';
+          btn.innerHTML = `<span class="prefix">${letters[idx]}</span> ${ans}`;
+          btn.setAttribute('data-answer-index', idx);
+          btn.addEventListener('click', answerHandler);
+          answersContainer.appendChild(btn);
+        });
+
+        // Обновляем подсветку лестницы
+        updatePrizeLadder();
+      }
+
+      // Обработчик выбора ответа
+      function answerHandler(e) {
+        if (!gameActive) return;
+        
+        const btn = e.currentTarget;
+        const selectedIndex = parseInt(btn.getAttribute('data-answer-index'), 10);
+        const currentQData = questions[questionOrder[currentQuestionIndex]];
+        const isCorrect = (selectedIndex === currentQData.correct);
+        
+        // Блокируем все кнопки ответов
+        disableAnswerButtons(true);
+        
+        // Подсветка правильного/неправильного
+        const allAnswerBtns = document.querySelectorAll('.answer-btn');
+        allAnswerBtns.forEach((b, idx) => {
+          if (idx === currentQData.correct) {
+            b.classList.add('correct-guess');
+          } else if (idx === selectedIndex && !isCorrect) {
+            b.classList.add('wrong-guess');
+          }
+        });
+        
+        if (isCorrect) {
+          score++;
+          messageEl.textContent = '✅ Правильно! +1 балл';
+          messageEl.style.color = '#b5ff7c';
+          
+          // Переход к следующему вопросу
+          currentQuestionIndex++;
+          
+          if (currentQuestionIndex < totalQuestions) {
+            setTimeout(() => {
+              clearMessage();
+              loadQuestionByIndex(currentQuestionIndex);
+              enableAnswerButtons(false);
+            }, 1000);
+          } else {
+            // Все вопросы отвечены верно – победа!
+            setTimeout(() => {
+              finishGameWin();
+            }, 800);
+          }
+        } else {
+          // Неправильный ответ
+          gameActive = false;
+          messageEl.textContent = `❌ Неверно! Игра окончена. Ваш счёт: ${score} из ${totalQuestions}.`;
+          messageEl.style.color = '#ff8989';
+          fiftyBtn.disabled = true;
+        }
+        
+        updatePrizeLadder();
+      }
+
+      function disableAnswerButtons(disable = true) {
+        document.querySelectorAll('.answer-btn').forEach(b => b.disabled = disable);
+      }
+
+      function enableAnswerButtons(enable = true) {
+        document.querySelectorAll('.answer-btn').forEach(b => b.disabled = !enable);
+      }
+
+      // Подсказка 50:50
+      function useFiftyFifty() {
+        if (!gameActive || fiftyUsed || currentQuestionIndex >= totalQuestions) return;
+        
+        const qData = questions[questionOrder[currentQuestionIndex]];
+        const correctIdx = qData.correct;
+        const allIndices = [0, 1, 2, 3];
+        // Убираем два неверных индекса (оставляем правильный + один случайный неверный)
+        const wrongIndices = allIndices.filter(i => i !== correctIdx);
+        shuffleArray(wrongIndices);
+        const removeIndices = wrongIndices.slice(0, 2); // два неверных скроем
+        
+        const answerButtons = document.querySelectorAll('.answer-btn');
+        answerButtons.forEach((btn, idx) => {
+          if (removeIndices.includes(idx)) {
+            btn.style.display = 'none'; // скрываем
+          }
+        });
+        
+        fiftyUsed = true;
+        fiftyBtn.disabled = true;
+        messageEl.textContent = '🎯 50:50 — два неверных ответа скрыты.';
+      }
+
+      // Завершение игры победой
+      function finishGameWin() {
+        gameActive = false;
+        score = totalQuestions;
+        questionEl.textContent = '🏆 ПОЗДРАВЛЯЕМ!';
+        answersContainer.innerHTML = '';
+        messageEl.innerHTML = `✨ Вы ответили на все ${totalQuestions} вопросов! <br> Вы настоящий эксперт по лекции Дмитрия Бризицкого.`;
+        messageEl.style.color = '#ffd966';
+        disableAnswerButtons(true);
+        fiftyBtn.disabled = true;
+        updatePrizeLadder();
+      }
+
+      function updatePrizeLadder() {
+        const steps = document.querySelectorAll('.prize-step');
+        steps.forEach((step, idx) => {
+          // idx от 0 до 14, currentQuestionIndex указывает на следующий вопрос (или уже пройденный)
+          step.classList.remove('active');
+          if (idx < currentQuestionIndex && gameActive) {
+            step.classList.add('active');
+          }
+          // Если игра завершена победой, подсветим все
+          if (!gameActive && score === totalQuestions) {
+            step.classList.add('active');
+          }
+        });
+      }
+
+      function clearMessage() {
+        messageEl.textContent = '';
+        messageEl.style.color = '#ffd966';
+      }
+
+      // Сброс интерфейса (при перезапуске)
+      function restartGame() {
+        resetGame();
+        fiftyBtn.disabled = false;
+        // Показать все кнопки, если были скрыты
+        document.querySelectorAll('.answer-btn').forEach(b => b.style.display = '');
+        enableAnswerButtons(true);
+      }
+
+      // Назначение событий
+      fiftyBtn.addEventListener('click', useFiftyFifty);
+      restartBtn.addEventListener('click', restartGame);
+
+      // Старт
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
